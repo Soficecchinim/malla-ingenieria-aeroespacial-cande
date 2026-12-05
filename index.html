@@ -1,0 +1,920 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malla Curricular - Ingeniería Aeroespacial UNLP</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --background: #f5f4f8;
+    --white: #ffffff;
+    --text: #414052;
+    --muted: #9290a1;
+    --purple: #b8a6dc;
+    --purple-light: #eee9f7;
+    --green: #a9cdbb;
+    --green-light: #e5f2e9;
+    --pink: #e9bdcd;
+    --pink-light: #f9eaf0;
+    --blue: #a9c6df;
+    --blue-light: #e8f1f8;
+    --yellow: #e6d39e;
+    --yellow-light: #f8f2df;
+    --locked: #eeedf1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+header {
+    max-width: 1600px;
+    margin: auto;
+    text-align: center;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+    font-weight: 800;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.progress-container {
+    max-width: 600px;
+    margin: 0 auto 25px;
+    padding: 20px 25px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px #37304a0b;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.progress-bar {
+    height: 12px;
+    background: #eeedf2;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #bba9df, #a8cdbb);
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+.stats {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 20px auto 30px;
+    font-size: 12px;
+    color: #777486;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.dot {
+    height: 11px;
+    width: 11px;
+    border-radius: 4px;
+}
+
+.board {
+    max-width: 1700px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(230px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.year-column {
+    background: #ffffffa8;
+    border-radius: 18px;
+    padding: 13px;
+    min-height: 300px;
+}
+
+.year-title {
+    text-align: center;
+    padding: 13px 8px;
+    border-radius: 12px;
+    margin-bottom: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .4px;
+}
+
+.year-column:nth-child(1) .year-title {
+    background: var(--purple-light);
+    color: #8975b5;
+}
+
+.year-column:nth-child(2) .year-title {
+    background: var(--blue-light);
+    color: #638bac;
+}
+
+.year-column:nth-child(3) .year-title {
+    background: var(--green-light);
+    color: #6d9e80;
+}
+
+.year-column:nth-child(4) .year-title {
+    background: var(--pink-light);
+    color: #b47e94;
+}
+
+.year-column:nth-child(5) .year-title {
+    background: var(--yellow-light);
+    color: #a28a50;
+}
+
+.subject {
+    position: relative;
+    padding: 12px 11px;
+    margin-bottom: 9px;
+    border-radius: 11px;
+    background: white;
+    border: 1px solid #eeedf2;
+    cursor: pointer;
+    transition: all .2s ease;
+    box-shadow: 0 2px 5px #37304a08;
+}
+
+.subject:hover:not(.locked) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px #37304a12;
+}
+
+.subject-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+
+.subject-code {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.subject.approved {
+    background: var(--green-light);
+    border-color: #b4d7c1;
+}
+
+.subject.approved .subject-name {
+    color: #558b69;
+}
+
+.subject.approved::after {
+    content: "✓";
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    color: #548b68;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.subject.locked {
+    background: var(--locked);
+    border-color: #e8e7ec;
+    cursor: not-allowed;
+    opacity: .75;
+}
+
+.subject.locked .subject-name {
+    color: #9997a2;
+}
+
+.subject.locked::after {
+    content: "🔒";
+    position: absolute;
+    right: 9px;
+    top: 9px;
+    font-size: 11px;
+}
+
+.subject.locked:hover::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    z-index: 50;
+    bottom: calc(100% + 8px);
+    left: 0;
+    width: max-content;
+    max-width: 240px;
+    padding: 10px 12px;
+    background: #454254;
+    color: white;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: normal;
+    box-shadow: 0 5px 15px #0002;
+}
+
+.subject.locked:hover::after {
+    z-index: 51;
+}
+
+.subject.locked[data-tooltip=""]:hover::before {
+    display: none;
+}
+
+.year-progress {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 10px 0 5px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px auto;
+}
+
+button {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(.97);
+}
+
+.reset {
+    background: #f5dfe5;
+    color: #a76c80;
+}
+
+.export {
+    background: #e8e2f4;
+    color: #8370a9;
+}
+
+footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 10px;
+}
+
+@media(max-width: 1250px) {
+    .board {
+        grid-template-columns: repeat(3, minmax(230px, 1fr));
+    }
+}
+
+@media(max-width: 800px) {
+    body {
+        padding: 15px;
+    }
+
+    .board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .year-column {
+        padding: 8px;
+    }
+
+    .year-title {
+        font-size: 12px;
+    }
+
+    .subject {
+        padding: 10px 8px;
+    }
+
+    .subject-name {
+        font-size: 11px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+}
+
+@media(max-width: 480px) {
+    .board {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>✦ Ingeniería Aeroespacial</h1>
+    <div class="subtitle">
+        Universidad Nacional de La Plata · Malla curricular interactiva
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-info">
+            <span>Progreso de la carrera</span>
+            <span id="percentage">0%</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="stats" id="stats">
+            0 de 0 materias aprobadas
+        </div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <span class="dot" style="background:#e5f2e9"></span>
+            Aprobada
+        </div>
+
+        <div class="legend-item">
+            <span class="dot" style="background:white;border:1px solid #ddd"></span>
+            Disponible
+        </div>
+
+        <div class="legend-item">
+            <span class="dot" style="background:#eeedf1"></span>
+            Bloqueada
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="board" id="board"></div>
+
+    <div class="actions">
+        <button class="export" onclick="exportProgress()">
+            ↓ Exportar progreso
+        </button>
+
+        <button class="export" onclick="importProgress()">
+            ↑ Importar progreso
+        </button>
+
+        <button class="reset" onclick="resetProgress()">
+            ↻ Reiniciar malla
+        </button>
+    </div>
+</main>
+
+<footer>
+    Ingeniería Aeroespacial · UNLP<br>
+    Tu progreso se guarda automáticamente en este navegador ♡
+</footer>
+
+<script>
+
+// ========================================
+// 1. MATERIAS DE LA CARRERA
+// ========================================
+
+const subjects = [
+
+    // PRIMER AÑO
+
+    {id:"D1001",name:"Matemática para ingeniería",year:1},
+    {id:"F1301",name:"Matemática A",year:1,req:["D1001"]},
+    {id:"M1602",name:"Gráfica para Ingeniería",year:1},
+    {id:"A11001",name:"Introducción a Ingeniería Aeroespacial",year:1},
+    {id:"F1302",name:"Matemática B",year:1,req:["F1301"]},
+    {id:"F1303",name:"Física 1",year:1,req:["F1301"]},
+    {id:"U1901",name:"Química para Ingeniería",year:1},
+
+    // SEGUNDO AÑO
+
+    {id:"F1304",name:"Matemática C",year:2,req:["F1302"]},
+    {id:"F1305",name:"Física 2",year:2,req:["F1302","F1303"]},
+    {id:"F1315",name:"Probabilidades y Estadísticas",year:2,req:["F1302"]},
+    {id:"F1306",name:"Matemática D",year:2,req:["F1304"]},
+    {id:"F1316",name:"Introducción a Programación y Análisis numérico",year:2,req:["F1304"]},
+    {id:"C1151",name:"Estructuras 1",year:2,req:["F1303"]},
+    {id:"M1603",name:"Materiales",year:2,req:["U1901"]},
+
+    // TERCER AÑO
+
+    {id:"A1102",name:"Materiales Aeroespaciales",year:3,req:["M1603"]},
+    {id:"A1006",name:"Ensayos no destructivos",year:3,req:["M1603","F1305"]},
+    {id:"M1604",name:"Termodinámica",year:3,req:["F1302","F1303","U1901"]},
+    {id:"C1153",name:"Estructuras 2",year:3,req:["C1151","F1302","M1603"]},
+    {id:"A1009",name:"Mecánica Racional",year:3,req:["F1303","F1304"]},
+    {id:"A1010",name:"Electrotecnia y Sistemas de aeronaves",year:3,req:["F1304","F1305"]},
+    {id:"A1011",name:"Mecánica de fluidos 1",year:3,req:["F1306","F1316","M1604"]},
+    {id:"A1016",name:"Mecanismos y Sistemas de aeronaves",year:3,req:["A1009","C1153"]},
+    {id:"A1008",name:"Estructuras 3",year:3,req:["C1153","F1316"]},
+    {id:"ACAE1",name:"AFC 1",year:3,count:10},
+
+    // CUARTO AÑO
+
+    {id:"A1013",name:"Estructuras 4",year:4,req:["A1102","A1008"]},
+    {id:"A1015",name:"Mecánica de fluidos 2",year:4,req:["A1011","F1315"]},
+    {id:"A1012",name:"Sistemas dinámicos",year:4,req:["F1305","F1315","A1009","A1008"]},
+    {id:"P1752",name:"Economía para Ingeniería y Organización Industrial",year:4,count:15},
+    {id:"S0001-0014",name:"ELECTIVA HUMANÍSTICA",year:4,count:15},
+    {id:"ACAE2",name:"AFC 2",year:4,req:["ACAE1"]},
+    {id:"A1017",name:"Motores a Reacción",year:4,req:["A1015"]},
+    {id:"A1018",name:"Aerodinámica y Mecánica de vuelo 1",year:4,req:["A1009","A1015"]},
+    {id:"A1019",name:"Procesos de fabricación",year:4,req:["A1102","M1603"]},
+    {id:"A1014",name:"Estructuras 5",year:4,req:["A1013","A1102"]},
+    {id:"P1759",name:"Ingeniería Legal y Ejercicio Profesional",year:4,count:20},
+    {id:"ACAE3",name:"AFC 3",year:4,req:["ACAE2"]},
+
+    // QUINTO AÑO
+
+    {id:"A1020",name:"Motores Alternativos",year:5,req:["A1012","A1016","M1604","M1603"]},
+    {id:"A1021",name:"Aerodinámica y Mecánica de vuelo 2",year:5,req:["A1012","A1018"]},
+    {id:"A1022",name:"Mediciones e Instrumentación de aeronaves",year:5,req:["A1010","A1016","A1017","M1603"]},
+    {id:"A1028",name:"Aeropuertos y Operaciones de vuelo",year:5,req:["A1017","A1018"]},
+    {id:"ACAE4",name:"AFC 4",year:5,req:["ACAE3","M0001"]},
+    {id:"A1023",name:"Control y Guiado",year:5,req:["A1021","A1022"]},
+    {id:"A1024",name:"Talleres y Mantenimiento Aeronáutico",year:5,count:30},
+    {id:"A1026",name:"Sistemas y Equipos de aeronaves",year:5,req:["A1022"]},
+    {id:"OPTATIVA",name:"OPTATIVA",year:5,count:30},
+    {id:"ACAE5",name:"AFC 5",year:5,req:["ACAE4","M0001"]},
+    {id:"A1034",name:"Práctica profesional supervisada",year:5,count:30},
+    {id:"M0001",name:"Inglés",year:5}
+
+];
+
+
+// ========================================
+// 2. GUARDADO DEL PROGRESO
+// ========================================
+
+const STORAGE_KEY = "mallaAeroespacialUNLP";
+
+let approved = {};
+
+try {
+    approved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+} catch(e) {
+    approved = {};
+}
+
+
+// ========================================
+// 3. VERIFICAR REQUISITOS
+// ========================================
+
+function getApprovedCount() {
+
+    // Se cuentan las materias regulares aprobadas.
+    // Las AFC no cuentan para los requisitos por cantidad.
+
+    return subjects.filter(s =>
+        !s.id.startsWith("ACAE") && approved[s.id]
+    ).length;
+}
+
+
+function getMissing(subject) {
+
+    let missing = [];
+
+    // Requisitos de materias específicas
+
+    if(subject.req) {
+
+        subject.req.forEach(id => {
+
+            if(!approved[id]) {
+
+                const prerequisite = subjects.find(s => s.id === id);
+
+                missing.push(
+                    prerequisite ? prerequisite.name : id
+                );
+
+            }
+
+        });
+
+    }
+
+    // Requisitos por cantidad de materias
+
+    if(subject.count) {
+
+        const count = getApprovedCount();
+
+        if(count < subject.count) {
+
+            missing.push(
+                `Tener ${subject.count} materias aprobadas (actualmente tenés ${count})`
+            );
+
+        }
+
+    }
+
+    return missing;
+}
+
+
+function isUnlocked(subject) {
+
+    return getMissing(subject).length === 0;
+
+}
+
+
+// ========================================
+// 4. MOSTRAR LA MALLA
+// ========================================
+
+function render() {
+
+    const board = document.getElementById("board");
+
+    board.innerHTML = "";
+
+    for(let year = 1; year <= 5; year++) {
+
+        const column = document.createElement("section");
+
+        column.className = "year-column";
+
+        const yearSubjects = subjects.filter(s => s.year === year);
+
+        const approvedInYear = yearSubjects.filter(s => approved[s.id]).length;
+
+        column.innerHTML = `
+            <div class="year-title">
+                ${["","PRIMER","SEGUNDO","TERCER","CUARTO","QUINTO"][year]} AÑO
+            </div>
+        `;
+
+        yearSubjects.forEach(subject => {
+
+            const missing = getMissing(subject);
+
+            const unlocked = missing.length === 0;
+
+            const done = !!approved[subject.id];
+
+            const card = document.createElement("div");
+
+            card.className = "subject";
+
+            if(done) {
+                card.classList.add("approved");
+            } else if(!unlocked) {
+                card.classList.add("locked");
+            }
+
+            if(!unlocked && !done) {
+
+                card.setAttribute(
+                    "data-tooltip",
+                    "Te falta: " + missing.join(", ")
+                );
+
+                card.title = "Te falta: " + missing.join(", ");
+
+            }
+
+            card.innerHTML = `
+                <div class="subject-name">
+                    ${subject.name}
+                </div>
+
+                <div class="subject-code">
+                    ${subject.id}
+                </div>
+            `;
+
+            card.addEventListener("click", () => {
+
+                toggleSubject(subject);
+
+            });
+
+            column.appendChild(card);
+
+        });
+
+        const yearProgress = document.createElement("div");
+
+        yearProgress.className = "year-progress";
+
+        yearProgress.textContent =
+            `${approvedInYear} / ${yearSubjects.length} aprobadas`;
+
+        column.appendChild(yearProgress);
+
+        board.appendChild(column);
+
+    }
+
+    updateProgress();
+
+}
+
+
+// ========================================
+// 5. MARCAR O DESMARCAR MATERIAS
+// ========================================
+
+function toggleSubject(subject) {
+
+    if(approved[subject.id]) {
+
+        // Si se desmarca una materia, se eliminan
+        // también las aprobaciones que dependan de ella.
+
+        const confirmed = confirm(
+            `¿Querés desmarcar ${subject.name}?\n\n` +
+            "También se desmarcarán las materias aprobadas que dependan directa o indirectamente de ella."
+        );
+
+        if(!confirmed) return;
+
+        approved[subject.id] = false;
+
+        let changed = true;
+
+        while(changed) {
+
+            changed = false;
+
+            subjects.forEach(s => {
+
+                if(approved[s.id] && !isUnlocked(s)) {
+
+                    approved[s.id] = false;
+
+                    changed = true;
+
+                }
+
+            });
+
+        }
+
+    } else {
+
+        if(!isUnlocked(subject)) return;
+
+        approved[subject.id] = true;
+
+    }
+
+    saveProgress();
+
+    render();
+
+}
+
+
+// ========================================
+// 6. GUARDAR AUTOMÁTICAMENTE
+// ========================================
+
+function saveProgress() {
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(approved)
+    );
+
+}
+
+
+// ========================================
+// 7. PORCENTAJE DE AVANCE
+// ========================================
+
+function updateProgress() {
+
+    const total = subjects.length;
+
+    const completed = subjects.filter(
+        s => approved[s.id]
+    ).length;
+
+    const percentage = Math.round(
+        completed / total * 100
+    );
+
+    document.getElementById("percentage").textContent =
+        percentage + "%";
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+
+    document.getElementById("stats").textContent =
+        `${completed} de ${total} materias aprobadas`;
+
+}
+
+
+// ========================================
+// 8. REINICIAR LA MALLA
+// ========================================
+
+function resetProgress() {
+
+    const confirmReset = confirm(
+        "¿Estás segura de que querés borrar todo tu progreso?"
+    );
+
+    if(!confirmReset) return;
+
+    approved = {};
+
+    saveProgress();
+
+    render();
+
+}
+
+
+// ========================================
+// 9. EXPORTAR PROGRESO
+// ========================================
+
+function exportProgress() {
+
+    const data = JSON.stringify(approved, null, 2);
+
+    const blob = new Blob(
+        [data],
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = "progreso_ingenieria_aeroespacial.json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+// ========================================
+// 10. IMPORTAR PROGRESO
+// ========================================
+
+function importProgress() {
+
+    const input = document.createElement("input");
+
+    input.type = "file";
+
+    input.accept = ".json,application/json";
+
+    input.onchange = function(event) {
+
+        const file = event.target.files[0];
+
+        if(!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+
+            try {
+
+                const data = JSON.parse(e.target.result);
+
+                if(
+                    !data ||
+                    typeof data !== "object" ||
+                    Array.isArray(data)
+                ) {
+                    throw new Error("Archivo inválido");
+                }
+
+                const validIds = new Set(subjects.map(s => s.id));
+
+                const imported = {};
+
+                Object.entries(data).forEach(([id, value]) => {
+
+                    if(validIds.has(id) && value === true) {
+                        imported[id] = true;
+                    }
+
+                });
+
+                approved = imported;
+
+                // Se eliminan aprobaciones que no cumplan
+                // sus requisitos actuales.
+
+                let changed = true;
+
+                while(changed) {
+
+                    changed = false;
+
+                    subjects.forEach(s => {
+
+                        if(approved[s.id] && !isUnlocked(s)) {
+
+                            approved[s.id] = false;
+
+                            changed = true;
+
+                        }
+
+                    });
+
+                }
+
+                saveProgress();
+
+                render();
+
+                alert("¡Progreso importado correctamente!");
+
+            } catch(error) {
+
+                alert("No se pudo importar el archivo. Verificá que sea válido.");
+
+            }
+
+        };
+
+        reader.readAsText(file);
+
+    };
+
+    input.click();
+
+}
+
+
+// ========================================
+// 11. INICIAR
+// ========================================
+
+render();
+
+</script>
+
+</body>
+</html>
